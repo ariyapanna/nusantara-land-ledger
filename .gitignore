@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Next.js build & TypeScript cache
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Hardhat build artifacts, cache & local test storage
+nll-app/artifacts/
+nll-app/cache/
+nll-app/typechain-types/
+nll-app/storage/
+coverage/
+
+# Off-chain runtime document uploads (managed via Docker volume nll_documents)
+nll-web/storage/
+shared/
+
+# Hyperledger Besu runtime logs & generated genesis copy
+nll-network/logs/
+nll-network/config/besu/genesis.json
+
+# Environment overrides (jangan ignore config dev jaringan jika dibutuhkan)
+.env.local
+.env.*.local
+
+# Logs & OS / IDE files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
