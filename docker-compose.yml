@@ -1,0 +1,270 @@
+x-besu-common: &besu-common
+  image: hyperledger/besu:23.4.1
+  user: "0:0"
+  restart: unless-stopped
+  environment:
+    LOG4J_CONFIGURATION_FILE: /config/log-config.xml
+
+services:
+  # ============================================================================
+  # 4 VALIDATOR NODES (QBFT CONSENSUS VOTING — N=4, f=1, QUORUM=3)
+  # ============================================================================
+
+  validator1:
+    <<: *besu-common
+    container_name: nll-validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --node-private-key-file=/opt/besu/keys/nodekey \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8551:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - ./nll-network/config/nodes/validator1:/opt/besu/keys:ro
+      - validator1_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.11
+
+  validator2:
+    <<: *besu-common
+    container_name: nll-validator2
+    depends_on:
+      - validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --node-private-key-file=/opt/besu/keys/nodekey \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --bootnodes=enode://8208a3f344695d44e9cf2c023683cbea7b9343e2f70a5e804bd2c93858e945f8f91439eef96a4ab6c47ff06637d6fbe6472f96de1655a1bee57ea896654f3a22@172.16.239.11:30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8552:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - ./nll-network/config/nodes/validator2:/opt/besu/keys:ro
+      - validator2_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.12
+
+  validator3:
+    <<: *besu-common
+    container_name: nll-validator3
+    depends_on:
+      - validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --node-private-key-file=/opt/besu/keys/nodekey \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --bootnodes=enode://8208a3f344695d44e9cf2c023683cbea7b9343e2f70a5e804bd2c93858e945f8f91439eef96a4ab6c47ff06637d6fbe6472f96de1655a1bee57ea896654f3a22@172.16.239.11:30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8553:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - ./nll-network/config/nodes/validator3:/opt/besu/keys:ro
+      - validator3_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.13
+
+  validator4:
+    <<: *besu-common
+    container_name: nll-validator4
+    depends_on:
+      - validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --node-private-key-file=/opt/besu/keys/nodekey \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --bootnodes=enode://8208a3f344695d44e9cf2c023683cbea7b9343e2f70a5e804bd2c93858e945f8f91439eef96a4ab6c47ff06637d6fbe6472f96de1655a1bee57ea896654f3a22@172.16.239.11:30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8554:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - ./nll-network/config/nodes/validator4:/opt/besu/keys:ro
+      - validator4_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.14
+
+  # ============================================================================
+  # 3 REGULAR / OBSERVER NODES (NON-VALIDATOR, RPC GATEWAY & READ REPLICA)
+  # ============================================================================
+
+  rpcnode:
+    <<: *besu-common
+    container_name: nll-rpcnode
+    depends_on:
+      - validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --node-private-key-file=/opt/besu/keys/nodekey \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --bootnodes=enode://8208a3f344695d44e9cf2c023683cbea7b9343e2f70a5e804bd2c93858e945f8f91439eef96a4ab6c47ff06637d6fbe6472f96de1655a1bee57ea896654f3a22@172.16.239.11:30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - ./nll-network/config/nodes/rpcnode:/opt/besu/keys:ro
+      - rpcnode_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.15
+
+  observer-pemda:
+    <<: *besu-common
+    container_name: nll-observer-pemda
+    depends_on:
+      - validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --bootnodes=enode://8208a3f344695d44e9cf2c023683cbea7b9343e2f70a5e804bd2c93858e945f8f91439eef96a4ab6c47ff06637d6fbe6472f96de1655a1bee57ea896654f3a22@172.16.239.11:30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8546:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - observer_pemda_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.16
+
+  observer-ippat:
+    <<: *besu-common
+    container_name: nll-observer-ippat
+    depends_on:
+      - validator1
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        exec /opt/besu/bin/besu \
+          --genesis-file=/config/QBFTgenesis.json \
+          --data-path=/opt/besu/data \
+          --p2p-host=$$(hostname -i) \
+          --p2p-port=30303 \
+          --bootnodes=enode://8208a3f344695d44e9cf2c023683cbea7b9343e2f70a5e804bd2c93858e945f8f91439eef96a4ab6c47ff06637d6fbe6472f96de1655a1bee57ea896654f3a22@172.16.239.11:30303 \
+          --discovery-enabled=true \
+          --min-gas-price=0 \
+          --host-allowlist=* \
+          --rpc-http-enabled \
+          --rpc-http-host=0.0.0.0 \
+          --rpc-http-port=8545 \
+          --rpc-http-cors-origins=all \
+          --rpc-http-api=ETH,NET,QBFT,WEB3 \
+          --logging=INFO
+    ports:
+      - "8547:8545"
+    volumes:
+      - ./nll-network/config/besu:/config:ro
+      - observer_ippat_data:/opt/besu/data
+    networks:
+      nll_net:
+        ipv4_address: 172.16.239.17
+
+volumes:
+  validator1_data:
+  validator2_data:
+  validator3_data:
+  validator4_data:
+  rpcnode_data:
+  observer_pemda_data:
+  observer_ippat_data:
+
+networks:
+  nll_net:
+    name: nll_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.239.0/24
