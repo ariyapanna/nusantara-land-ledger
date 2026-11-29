@@ -252,6 +252,72 @@ services:
       nll_net:
         ipv4_address: 172.16.239.17
 
+  # ============================================================================
+  # INIT CONTAINER: HARDHAT SMART CONTRACT DEPLOYER (IDEMPOTENT)
+  # ============================================================================
+
+  nll-deployer:
+    build:
+      context: ./nll-app
+      dockerfile: Dockerfile
+    container_name: nll-deployer
+    restart: "no"
+    depends_on:
+      - validator1
+      - validator2
+      - validator3
+      - validator4
+      - rpcnode
+    environment:
+      RPC_URL: http://rpcnode:8545
+      CONTRACT_OUTPUT_PATH: /shared/contract.json
+    volumes:
+      - nll_shared:/shared
+    networks:
+      - nll_net
+
+  # ============================================================================
+  # WEB APPLICATION: NEXT.JS 14 STANDALONE + TAILWIND + ETHERS V6 + LEAFLET
+  # ============================================================================
+
+  nll-web:
+    build:
+      context: ./nll-web
+      dockerfile: Dockerfile
+    container_name: nll-web
+    restart: unless-stopped
+    depends_on:
+      nll-deployer:
+        condition: service_completed_successfully
+      observer-pemda:
+        condition: service_started
+      observer-ippat:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      CONTRACT_CONFIG_PATH: /shared/contract.json
+      DOCUMENTS_DIR: /app/storage/documents
+      RPC_OBSERVER_KANTAH: http://rpcnode:8545
+      RPC_OBSERVER_PEMDA: http://observer-pemda:8545
+      RPC_OBSERVER_IPPAT: http://observer-ippat:8545
+      RPC_VALIDATOR_1: http://validator1:8545
+      RPC_VALIDATOR_2: http://validator2:8545
+      RPC_VALIDATOR_3: http://validator3:8545
+      RPC_VALIDATOR_4: http://validator4:8545
+      # 6 Pre-funded Consortium Dev Keys (sama dengan nll-app/hardhat.config.js)
+      PK_ADMIN: "0x8f2a55949038a9610f50fb23b5883af3b4ecb3c3bb792cbcefbd1542c692be63"
+      PK_BPN: "0xc87509a1c067bbde78beb793e6fa76530b6382a4c0241e5e4a9ec0a0f44dc0d3"
+      PK_PPAT: "0xae6ae8e5ccbfb04590405997ee2d52d2b330726137b875053c36d94e974d162f"
+      PK_COURT: "0x0dbbe8e4ae425a6d2687f1a7e3ba17bc98c673636790f1b8ad91193c05875ef1"
+      PK_BANK_A: "0xc88b703fb08cbea894b6aeff5a544fb92e78a18e19814cd85da83b71f772aa6c"
+      PK_BANK_B: "0x388c684f0ba1ef5017716adb5d21a053ea8e90277d0868337519f97bede61418"
+    volumes:
+      - nll_shared:/shared:ro
+      - nll_documents:/app/storage/documents
+    networks:
+      - nll_net
+
 volumes:
   validator1_data:
   validator2_data:
@@ -260,6 +326,8 @@ volumes:
   rpcnode_data:
   observer_pemda_data:
   observer_ippat_data:
+  nll_shared:
+  nll_documents:
 
 networks:
   nll_net:
