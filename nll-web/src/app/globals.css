@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "leaflet/dist/leaflet.css";
+
+html,
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.leaflet-container {
+  z-index: 10;
+  font-family: inherit;
+}
